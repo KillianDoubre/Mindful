@@ -2,7 +2,9 @@ package com.mindful.android.services.tracking
 
 import android.app.Service
 import android.content.Intent
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.WorkerThread
@@ -10,6 +12,7 @@ import com.mindful.android.AppConstants
 import com.mindful.android.R
 import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.helpers.device.NotificationHelper
+import com.mindful.android.helpers.device.ServiceAccessGuard
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.services.notification.MindfulNotificationListenerService
 import com.mindful.android.enums.RestrictionType
@@ -24,6 +27,9 @@ class MindfulTrackerService : Service() {
         // background (not a fresh open), so the intention prompt is not shown
         // again. A real open — first time, or after a longer absence — still prompts.
         private const val RESUME_WINDOW_MS = 5 * 60 * 1000L
+
+        /// How often the system-bound services are checked (see [ServiceAccessGuard]).
+        private const val HEAL_INTERVAL_MS = 60 * 1000L
     }
 
     private val mBinder = ServiceBinder(this@MindfulTrackerService)
@@ -58,6 +64,18 @@ class MindfulTrackerService : Service() {
             cancelReminders = { reminderManager.cancelReminders() },
         )
         super.onCreate()
+        // The tracker is restarted after the process is killed; the
+        // notification listener and accessibility are not, so bring them back,
+        // then keep checking: they can also be turned off while we keep running.
+        healHandler.post(healRunnable)
+    }
+
+    private val healHandler = Handler(Looper.getMainLooper())
+    private val healRunnable = object : Runnable {
+        override fun run() {
+            ServiceAccessGuard.heal(this@MindfulTrackerService)
+            healHandler.postDelayed(this, HEAL_INTERVAL_MS)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -250,6 +268,7 @@ class MindfulTrackerService : Service() {
         // Also clears the shared blocking-overlay state, which the accessibility
         // service reads: leaving it set would mute the content blockers for good.
         overlayManager.dismissSheetOverlay()
+        healHandler.removeCallbacks(healRunnable)
         Log.d(TAG, "onDestroy: TRACKER service destroyed successfully")
         super.onDestroy()
     }

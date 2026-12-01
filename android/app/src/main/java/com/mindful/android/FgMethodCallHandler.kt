@@ -18,6 +18,7 @@ import com.mindful.android.helpers.device.DeviceAppsHelper.getDeviceAppInfos
 import com.mindful.android.helpers.device.NewActivitiesLaunchHelper
 import com.mindful.android.helpers.device.NotificationHelper
 import com.mindful.android.helpers.device.PermissionsHelper
+import com.mindful.android.helpers.device.ServiceAccessGuard
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.helpers.usages.AppsUsageHelper.getAppsUsageForInterval
 import com.mindful.android.models.AppRestriction
@@ -75,6 +76,7 @@ class FgMethodCallHandler(
         vpnServiceConn.bindService()
         notificationServiceConn.bindService()
         focusServiceConn.bindService()
+        ServiceAccessGuard.heal(context)
     }
 
 

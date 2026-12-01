@@ -13,11 +13,13 @@ package com.mindful.android.services.notification
 
 import android.app.PendingIntent
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.IBinder
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
 import com.mindful.android.generics.ServiceBinder
 import com.mindful.android.generics.SmartCacheBox
 import com.mindful.android.helpers.storage.DriftDbHelper
@@ -66,6 +68,30 @@ class MindfulNotificationListenerService : NotificationListenerService() {
         }.getOrElse {
             Log.e(TAG, "hasPendingNotification: Unable to read active notifications", it)
             false
+        }
+
+        /**
+         * Asks the system to bind the listener again when access is granted but
+         * it is not connected.
+         *
+         * Some OEM cleaners (Honor iAware SmartClean) kill the process outright:
+         * [onListenerDisconnected] never runs, and the system does not bind the
+         * listener again by itself. It stays granted yet deaf, so nothing is
+         * batched until access is toggled or the phone rebooted.
+         */
+        fun ensureConnected(context: Context) {
+            if (connectedListener != null) return
+            runCatching {
+                if (!NotificationManagerCompat.getEnabledListenerPackages(context)
+                        .contains(context.packageName)
+                ) return
+                requestRebind(
+                    ComponentName(context, MindfulNotificationListenerService::class.java)
+                )
+                Log.d(TAG, "ensureConnected: Listener was not connected, rebind requested")
+            }.onFailure {
+                Log.e(TAG, "ensureConnected: Unable to request listener rebind", it)
+            }
         }
 
         /** Applies new settings to the running listener, if any. */

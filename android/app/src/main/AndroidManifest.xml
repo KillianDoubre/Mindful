@@ -27,6 +27,11 @@
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Only granted over adb (pm grant). Lets ServiceAccessGuard re-enable the
+         accessibility service after an OEM cleaner (Honor SmartClean) turns it off. -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.INTERNET" /> <!-- The app does not need
     INTERNET permission but it is declared only to create local vpn socket -->
     <uses-permission

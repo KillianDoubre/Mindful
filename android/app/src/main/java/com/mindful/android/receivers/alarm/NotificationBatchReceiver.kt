@@ -20,6 +20,7 @@ import com.mindful.android.R
 import com.mindful.android.generics.SafeServiceConnection
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleNotificationBatchTask
 import com.mindful.android.helpers.device.NotificationHelper
+import com.mindful.android.helpers.device.ServiceAccessGuard
 import com.mindful.android.helpers.storage.DriftDbHelper
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.models.Notification
@@ -37,6 +38,7 @@ class NotificationBatchReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_PUSH_BATCH) {
+            ServiceAccessGuard.heal(context)
             WorkManager.getInstance(context).enqueueUniqueWork(
                 TAG, ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequest.Builder(NotificationBatchWorker::class.java)

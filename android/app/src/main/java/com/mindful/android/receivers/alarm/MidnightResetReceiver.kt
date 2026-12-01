@@ -24,6 +24,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.mindful.android.generics.SafeServiceConnection
 import com.mindful.android.helpers.AlarmTasksSchedulingHelper.scheduleMidnightResetTask
+import com.mindful.android.helpers.device.ServiceAccessGuard
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import com.mindful.android.services.accessibility.MindfulAccessibilityService
 import com.mindful.android.services.accessibility.MindfulAccessibilityService.Companion.ACTION_MIDNIGHT_ACCESSIBILITY_RESET
@@ -40,6 +41,7 @@ class MidnightResetReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_START_MIDNIGHT_RESET) {
+            ServiceAccessGuard.heal(context)
             WorkManager.getInstance(context).let {
 
                 /// Enqueue midnight worker for services
