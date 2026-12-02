@@ -265,29 +265,34 @@ class MindfulAccessibilityService : AccessibilityService(), OnSharedPreferenceCh
                     isFullScreenVerticalScroll(event)
 
             executorService.submit {
-                // Determine package and event source node
-                val node = if (eventPackageName == REDDIT_PACKAGE) event.source
-                else rootInActiveWindow ?: event.source
+                try {
+                    // Determine package and event source node
+                    val node = if (eventPackageName == REDDIT_PACKAGE) event.source
+                    else rootInActiveWindow ?: event.source
 
-                node?.let {
-                    // Dating timers also receive events from other packages so
-                    // active counters stop immediately when the user leaves.
-                    datingPlatformManager.onAccessibilityEvent(
-                        packageName = eventPackageName,
-                        node = it,
-                        eventTimeMs = event.eventTime,
-                        wellbeing = wellbeing.copy(),
-                    )
-
-                    // Only process if any of the content is blocked
-                    if (shouldBlockContent()) {
-                        processEventInBackground(
+                    node?.let {
+                        // Dating timers also receive events from other packages so
+                        // active counters stop immediately when the user leaves.
+                        datingPlatformManager.onAccessibilityEvent(
                             packageName = eventPackageName,
                             node = it,
-                            wellBeing = wellbeing.copy(),
-                            isPagingScroll = isPagingScroll,
+                            eventTimeMs = event.eventTime,
+                            wellbeing = wellbeing.copy(),
                         )
+
+                        // Only process if any of the content is blocked
+                        if (shouldBlockContent()) {
+                            processEventInBackground(
+                                packageName = eventPackageName,
+                                node = it,
+                                wellBeing = wellbeing.copy(),
+                                isPagingScroll = isPagingScroll,
+                            )
+                        }
                     }
+                } catch (e: Exception) {
+                    // An exception here used to vanish inside the executor
+                    Log.e(TAG, "onAccessibilityEvent: Failed to process event", e)
                 }
             }
 

@@ -12,8 +12,10 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.mindful.android.R
 import com.mindful.android.models.Wellbeing
+import com.mindful.android.utils.BrowserUrl
 import com.mindful.android.utils.NsfwDomains
 import com.mindful.android.utils.NsfwKeywords
+import com.mindful.android.utils.SearchEngines
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.utils.Utils
 import com.mindful.android.utils.executors.Throttler
@@ -108,9 +110,8 @@ class BrowserManager(
         if (!NsfwKeywords.isAdultQuery(query)) return
 
         val safeUrl = when {
-            /// Google search
-            !url.contains("safe=active")
-                    && (url.contains("google.com/search?") || url.contains("bing.com/search?"))
+            /// Google (any country domain) and Bing search
+            !url.contains("safe=active") && SearchEngines.isSafeSearchParamEngine(url)
                 -> url.replace("/search?", "/search?safe=active&")
 
             /// Brave search
@@ -246,9 +247,9 @@ class BrowserManager(
                     }
                 }
 
-                // Firefox's newer Compose toolbar may expose no Android view ID.
-                // In that case, look only near the top or bottom screen edge where
-                // the address bar can live, rather than scanning the web page.
+                // Firefox's newer Compose toolbar exposes no Android view ID.
+                // In that case, look only at the browser's own toolbar near the
+                // top or bottom screen edge, never inside the web page.
                 findUrlInToolbarSemantics(node)?.let { return it }
 
             } catch (ignored: Exception) {
@@ -257,6 +258,18 @@ class BrowserManager(
             return ""
         }
 
+        /** Compose test tag of Firefox's address bar, exposed as its resource id. */
+        private const val FIREFOX_URL_BOX_TAG = "ADDRESSBAR_URL_BOX"
+
+        /**
+         * Web content lives under a WebView node (Chrome and Firefox's GeckoView
+         * alike). Its links ("allocine.fr", "imdb.com" in search results) must
+         * never be mistaken for the address bar: that is how harmless searches
+         * got blocked, because a result pointed at a listed domain.
+         */
+        private fun isWebContent(node: AccessibilityNodeInfo): Boolean =
+            node.className?.toString() == "android.webkit.WebView"
+
         private fun findUrlInToolbarSemantics(root: AccessibilityNodeInfo): String? {
             val rootBounds = Rect().also(root::getBoundsInScreen)
             if (rootBounds.isEmpty) return null
@@ -264,20 +277,25 @@ class BrowserManager(
             val edgeBand = (rootBounds.height() * 0.2f).toInt()
             var bestValue: String? = null
             var bestScore = Int.MAX_VALUE
+            var taggedValue: String? = null
 
             fun visit(current: AccessibilityNodeInfo, depth: Int) {
-                if (depth > 32) return
+                if (depth > 32 || taggedValue != null || isWebContent(current)) return
 
                 val bounds = Rect().also(current::getBoundsInScreen)
-                val nearTop = bounds.top <= rootBounds.top + edgeBand
-                val nearBottom = bounds.bottom >= rootBounds.bottom - edgeBand
+                // The whole node must sit inside an edge band: tall containers and
+                // off-screen nodes used to count as "near" the bottom edge.
+                val inTopBand = bounds.bottom <= rootBounds.top + edgeBand
+                val inBottomBand = bounds.top >= rootBounds.bottom - edgeBand
 
-                if (!bounds.isEmpty && (nearTop || nearBottom)) {
+                if (!bounds.isEmpty && (inTopBand || inBottomBand)) {
                     val value = sequenceOf(current.text, current.contentDescription)
-                        .filterNotNull()
-                        .map(CharSequence::toString)
-                        .map(String::trim)
-                        .firstOrNull(::looksLikeUrl)
+                        .firstNotNullOfOrNull(BrowserUrl::fromToolbarLabel)
+
+                    if (value != null && current.viewIdResourceName == FIREFOX_URL_BOX_TAG) {
+                        taggedValue = value
+                        return
+                    }
 
                     if (value != null) {
                         val edgeDistance = minOf(
@@ -304,16 +322,7 @@ class BrowserManager(
             }
 
             visit(root, 0)
-            return bestValue
-        }
-
-        private fun looksLikeUrl(value: String): Boolean {
-            if (value.length > 2048 || value.any(Char::isWhitespace) || !value.contains('.')) {
-                return false
-            }
-
-            val host = Utils.parseHostNameFromUrl(value)?.trimEnd('.') ?: return false
-            return host.contains('.') && host.none(Char::isWhitespace)
+            return taggedValue ?: bestValue
         }
     }
 }
