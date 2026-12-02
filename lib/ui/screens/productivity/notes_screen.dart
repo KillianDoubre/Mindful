@@ -16,7 +16,10 @@ const _gridSpacing = 10.0;
 /// Google-Keep-like notes home: a two-column masonry of note cards, pinned
 /// notes first, long-press to drag a card elsewhere.
 class NotesScreen extends ConsumerStatefulWidget {
-  const NotesScreen({super.key});
+  const NotesScreen({super.key, this.openEditorOnStart = false});
+
+  /// Open the editor for a new item right away (launcher shortcut).
+  final bool openEditorOnStart;
 
   @override
   ConsumerState<NotesScreen> createState() => _NotesScreenState();
@@ -29,6 +32,16 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   ProductivityItemsNotifier get _notifier => ref.read(
         productivityItemsProvider(ProductivityItemType.note).notifier,
       );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openEditorOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openEditor(null);
+      });
+    }
+  }
 
   @override
   void dispose() {

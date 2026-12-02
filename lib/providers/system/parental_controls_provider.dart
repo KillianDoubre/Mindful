@@ -49,6 +49,12 @@ class ParentalControlsNotifier extends StateNotifier<ParentalControls> {
   bool get isBetweenUninstallWindow => isBetweenWindow;
   bool get isBetweenInvincibleWindow => isBetweenWindow;
 
+  /// `TRUE` when invincible mode is on and we are outside the modification
+  /// window: protections that have no dedicated "include" flag (dating
+  /// blockers, blocked websites, mindful pause, emergency passes) can then
+  /// only be strengthened, never weakened.
+  bool get isLockedNow => state.isInvincibleModeOn && !isBetweenWindow;
+
   ParentalControlsNotifier() : super(defaultParentalControlsModel) {
     init();
   }

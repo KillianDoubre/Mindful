@@ -17,8 +17,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.Settings
 import android.util.Log
+import androidx.core.app.NotificationManagerCompat
+import com.mindful.android.helpers.storage.SharedPrefsHelper
+import com.mindful.android.models.NotificationSettings
 import com.mindful.android.services.accessibility.MindfulAccessibilityService
 import com.mindful.android.services.notification.MindfulNotificationListenerService
+import com.mindful.android.utils.Utils
 
 /**
  * Brings Mindful's system-bound services back after an OEM cleaner kills the
@@ -40,6 +44,35 @@ object ServiceAccessGuard {
     fun heal(context: Context) {
         MindfulNotificationListenerService.ensureConnected(context)
         ensureAccessibilityEnabled(context)
+    }
+
+    /**
+     * State of the protections after a repair attempt, for the dashboard
+     * banner. `notificationsNeeded` tells whether a broken listener matters
+     * (batching or history configured).
+     */
+    fun health(context: Context): Map<String, Boolean> {
+        heal(context)
+        val notificationSettings = runCatching {
+            NotificationSettings.fromJson(
+                SharedPrefsHelper.getSetNotificationSettingsJson(context, null)
+            )
+        }.getOrNull()
+
+        return mapOf(
+            "accessibility" to Utils.isServiceRunning(
+                context, MindfulAccessibilityService::class.java
+            ),
+            "notificationAccess" to NotificationManagerCompat
+                .getEnabledListenerPackages(context).contains(context.packageName),
+            "notificationListener" to MindfulNotificationListenerService.isConnected,
+            "notificationsNeeded" to (notificationSettings != null &&
+                    (notificationSettings.batchedApps.isNotEmpty() ||
+                            notificationSettings.storeNonBatchedToo)),
+            "secureSettings" to (context.checkSelfPermission(
+                Manifest.permission.WRITE_SECURE_SETTINGS
+            ) == PackageManager.PERMISSION_GRANTED),
+        )
     }
 
     private fun ensureAccessibilityEnabled(context: Context) = runCatching {

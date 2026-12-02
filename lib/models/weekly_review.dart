@@ -35,6 +35,20 @@ class AppTime {
       AppTime(json['p'] as String? ?? '', (json['s'] as num?)?.toInt() ?? 0);
 }
 
+/// Number of notifications an app posted during the week.
+@immutable
+class AppCount {
+  const AppCount(this.packageName, this.count);
+
+  final String packageName;
+  final int count;
+
+  Map<String, Object> toJson() => {'p': packageName, 'c': count};
+
+  factory AppCount.fromJson(Map<String, dynamic> json) =>
+      AppCount(json['p'] as String? ?? '', (json['c'] as num?)?.toInt() ?? 0);
+}
+
 @immutable
 class SystemWeekVotes {
   const SystemWeekVotes({
@@ -78,9 +92,13 @@ class WeeklyStats {
     required this.systems,
     required this.completedTasks,
     required this.overdueTasks,
+    this.noisyApps = const [],
+    this.resistedImpulses = 0,
+    this.continuedImpulses = 0,
   });
 
   static const topAppsCount = 5;
+  static const noisyAppsCount = 3;
   static const completedTitlesCount = 8;
 
   final DateTime weekStart;
@@ -98,6 +116,13 @@ class WeeklyStats {
   /// Titles of the tasks completed during the week, oldest first.
   final List<String> completedTasks;
   final int overdueTasks;
+
+  /// Apps that posted the most notifications, loudest first.
+  final List<AppCount> noisyApps;
+
+  /// Mindful pauses ended by Cancel or a suggestion vs by opening the app.
+  final int resistedImpulses;
+  final int continuedImpulses;
 
   int get screenTime => dailyScreenTime.fold(0, (a, b) => a + b);
 
@@ -127,6 +152,9 @@ class WeeklyStats {
     required List<SystemWeekVotes> systems,
     required List<String> completedTasks,
     required int overdueTasks,
+    Map<String, int> notificationsByApp = const {},
+    int resistedImpulses = 0,
+    int continuedImpulses = 0,
   }) {
     final daily = List<int>.filled(7, 0);
     final perApp = <String, int>{};
@@ -143,6 +171,11 @@ class WeeklyStats {
       ..sort((a, b) => b.seconds.compareTo(a.seconds));
     final sortedSystems = [...systems]
       ..sort((a, b) => b.votes.compareTo(a.votes));
+    final noisyApps = notificationsByApp.entries
+        .where((entry) => entry.value > 0)
+        .map((entry) => AppCount(entry.key, entry.value))
+        .toList()
+      ..sort((a, b) => b.count.compareTo(a.count));
 
     return WeeklyStats(
       weekStart: weekStart,
@@ -154,6 +187,9 @@ class WeeklyStats {
       systems: sortedSystems,
       completedTasks: completedTasks,
       overdueTasks: overdueTasks,
+      noisyApps: noisyApps.take(noisyAppsCount).toList(),
+      resistedImpulses: resistedImpulses,
+      continuedImpulses: continuedImpulses,
     );
   }
 
@@ -167,6 +203,9 @@ class WeeklyStats {
         'systems': systems.map((system) => system.toJson()).toList(),
         'tasks': completedTasks,
         'overdue': overdueTasks,
+        'noisy': noisyApps.map((app) => app.toJson()).toList(),
+        'resisted': resistedImpulses,
+        'continued': continuedImpulses,
       };
 
   factory WeeklyStats.fromJson(Map<String, dynamic> json) {
@@ -190,6 +229,9 @@ class WeeklyStats {
       systems: objects(json['systems']).map(SystemWeekVotes.fromJson).toList(),
       completedTasks: (json['tasks'] as List? ?? []).map((t) => '$t').toList(),
       overdueTasks: (json['overdue'] as num?)?.toInt() ?? 0,
+      noisyApps: objects(json['noisy']).map(AppCount.fromJson).toList(),
+      resistedImpulses: (json['resisted'] as num?)?.toInt() ?? 0,
+      continuedImpulses: (json['continued'] as num?)?.toInt() ?? 0,
     );
   }
 

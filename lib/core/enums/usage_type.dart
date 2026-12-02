@@ -8,9 +8,9 @@
  *
  */
 
-/// Type of usage being displayed either screen usage or network usage
+/// How usage lists are sorted: by screen time or alphabetically.
+/// (Network usage was removed: it does not serve the app's goal.)
 enum UsageType {
   screenUsage,
-  networkUsage,
   alphabetic,
 }

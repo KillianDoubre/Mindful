@@ -15,7 +15,6 @@ import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
-import 'package:mindful/core/extensions/ext_int.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/core/utils/date_time_utils.dart';
@@ -26,7 +25,6 @@ import 'package:mindful/providers/usage/dated_apps_usage_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/common/application_icon.dart';
-import 'package:mindful/ui/screens/app_dashboard/app_internet_tile.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_timer_tile.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
 
@@ -92,11 +90,9 @@ class ApplicationTile extends ConsumerWidget {
               /// App Name
               titleText: appInfo.name,
 
-              /// App's Screen Time OR Data Usage
+              /// App's Screen Time
               subtitle: StyledText(
-                usageType == UsageType.networkUsage
-                    ? usage.totalData.toData()
-                    : usage.screenTime.seconds.toTimeFull(context),
+                usage.screenTime.seconds.toTimeFull(context),
                 fontSize: 14,
                 color: Theme.of(context).hintColor,
               ),
@@ -104,17 +100,12 @@ class ApplicationTile extends ConsumerWidget {
               /// Timer picker button
               trailing: appInfo.isImpSysApp
                   ? null
-                  : usageType == UsageType.screenUsage
-                      ? AppTimerTile(
-                          appInfo: appInfo,
-                          appTimer: appTimer,
-                          isPurged: isPurged,
-                          isIconButton: true,
-                        )
-                      : AppInternetTile(
-                          appInfo: appInfo,
-                          isIconButton: true,
-                        ),
+                  : AppTimerTile(
+                      appInfo: appInfo,
+                      appTimer: appTimer,
+                      isPurged: isPurged,
+                      isIconButton: true,
+                    ),
             ),
           );
   }

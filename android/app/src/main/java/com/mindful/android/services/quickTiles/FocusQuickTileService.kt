@@ -16,6 +16,11 @@ import com.mindful.android.utils.Utils
 class FocusQuickTileService : TileService() {
     private val TAG = "Mindful.FocusQuickTileService"
 
+    companion object {
+        private const val ACTIVE_SESSION_URI = "com.mindful.android://open/activeSession"
+        private const val START_FOCUS_URI = "com.mindful.android://open/focus?start=true"
+    }
+
 
     override fun onTileAdded() {
         super.onTileAdded()
@@ -38,8 +43,7 @@ class FocusQuickTileService : TileService() {
 
             // Set on click on android 14 and above
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val uriString = if (isFocusActive) "com.mindful.android://open/activeSession"
-                else "com.mindful.android://open/focus"
+                val uriString = if (isFocusActive) ACTIVE_SESSION_URI else START_FOCUS_URI
                 tile?.activityLaunchForClick = AppUtils.getPendingIntentForMindfulUri(this, uriString)
             }
 
@@ -69,9 +73,10 @@ class FocusQuickTileService : TileService() {
         try {
             // Check focus session status
             val isFocusActive = Utils.isServiceRunning(this, FocusSessionService::class.java)
-            val uriString = if (isFocusActive) "com.mindful.android://open/activeSession"
-            else "com.mindful.android://open/focus"
-            
+            // One tap starts a session with the current focus profile; when
+            // one is running, the tap shows it instead.
+            val uriString = if (isFocusActive) ACTIVE_SESSION_URI else START_FOCUS_URI
+
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 startActivityAndCollapse(
                     AppUtils.getPendingIntentForMindfulUri(this, uriString)

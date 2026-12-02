@@ -12,7 +12,6 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/material.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/common/scaffold_shell.dart';
-import 'package:mindful/ui/screens/settings/about/tab_about.dart';
 import 'package:mindful/ui/screens/settings/database/tab_database.dart';
 import 'package:mindful/ui/screens/settings/general/tab_general.dart';
 
@@ -40,12 +39,6 @@ class SettingsScreen extends StatelessWidget {
           icon: FluentIcons.database_20_regular,
           filledIcon: FluentIcons.database_20_filled,
           sliverBody: const TabDatabase(),
-        ),
-        NavbarItem(
-          titleText: context.locale.about_tab_title,
-          icon: FluentIcons.info_20_regular,
-          filledIcon: FluentIcons.info_20_filled,
-          sliverBody: const TabAbout(),
         ),
       ],
     );

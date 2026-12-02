@@ -56,7 +56,7 @@ Each enforcement mechanism is its own foreground service, bound from `FgMethodCa
 
 ### Data layer — Drift (SQLite)
 
-[lib/core/database/app_database.dart](lib/core/database/app_database.dart) defines the schema (currently **v9**). Two DAOs split responsibility: `UniqueRecordsDao` (single-row settings: bedtime, wellbeing, notifications, mindful settings, parental controls) and `DynamicRecordsDao` (collections: per-app restrictions, restriction groups, usage rows, notifications, focus sessions, crash logs).
+[lib/core/database/app_database.dart](lib/core/database/app_database.dart) defines the schema (currently **v14**). Two DAOs split responsibility: `UniqueRecordsDao` (single-row settings: bedtime, wellbeing, notifications, mindful settings, parental controls) and `DynamicRecordsDao` (collections: per-app restrictions, restriction groups, usage rows, notifications, focus sessions, crash logs).
 
 **Changing the schema requires the exact 6-step ritual documented at the top of `app_database.dart`** — modify table → bump `schemaVersion` → `build_runner build -d` → `drift_dev schema dump` → `drift_dev schema steps` → add a `fromNToM` migration under `migrations/`. Always write upgrades to tolerate importing a backup from a *newer* schema on an older app version (see the `runSafe`/comment note in the migration strategy).
 

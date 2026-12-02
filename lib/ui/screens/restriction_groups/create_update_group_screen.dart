@@ -25,6 +25,7 @@ import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/providers/restrictions/apps_restrictions_provider.dart';
 import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 import 'package:mindful/providers/restrictions/restriction_groups_provider.dart';
+import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_expandable_list_tile.dart';
 import 'package:mindful/ui/screens/restriction_groups/active_periods_content.dart';
 import 'package:mindful/ui/common/default_fab_button.dart';
@@ -66,6 +67,7 @@ class _CreateUpdateRestrictionGroupState
     periodDurationInMins: 0,
     activePeriods: [],
     isIntentPromptEnabled: false,
+    isGrayscaleEnabled: false,
     distractingApps: [],
   );
 
@@ -246,16 +248,56 @@ class _CreateUpdateRestrictionGroupState
 
                   /// Conscious opening prompt
                   DefaultListTile(
-                    position: ItemPosition.bottom,
+                    position: ItemPosition.mid,
                     leadingIcon: FluentIcons.brain_circuit_20_regular,
                     titleText: "Pause consciente à l’ouverture",
                     subtitleText: _group.isIntentPromptEnabled
-                        ? "Une pause de 15 secondes avant chaque ouverture"
+                        ? "Une pause avant chaque ouverture, plus longue à chaque ouverture du jour"
                         : "Imposer une pause avant d’ouvrir une application",
                     switchValue: _group.isIntentPromptEnabled,
                     onPressed: () {
+                      /// Turning the pause off on a saved group weakens it:
+                      /// not allowed while invincible mode is locked
+                      if (_group.isIntentPromptEnabled &&
+                          (widget.group?.isIntentPromptEnabled ?? false) &&
+                          ref
+                              .read(parentalControlsProvider.notifier)
+                              .isLockedNow) {
+                        context.showSnackAlert(
+                            context.locale.invincible_mode_snack_alert);
+                        return;
+                      }
+
                       _group = _group.copyWith(
                         isIntentPromptEnabled: !_group.isIntentPromptEnabled,
+                      );
+                      setState(() {});
+                    },
+                  ).sliver,
+
+                  /// Grayscale while open
+                  DefaultListTile(
+                    position: ItemPosition.bottom,
+                    leadingIcon: FluentIcons.dark_theme_20_regular,
+                    titleText: "Écran en noir et blanc",
+                    subtitleText: _group.isGrayscaleEnabled
+                        ? "L’écran passe en niveaux de gris dans ces applications"
+                        : "Couper la couleur pour réduire l’attrait visuel",
+                    switchValue: _group.isGrayscaleEnabled,
+                    onPressed: () {
+                      /// Bringing colors back on a saved group weakens it
+                      if (_group.isGrayscaleEnabled &&
+                          (widget.group?.isGrayscaleEnabled ?? false) &&
+                          ref
+                              .read(parentalControlsProvider.notifier)
+                              .isLockedNow) {
+                        context.showSnackAlert(
+                            context.locale.invincible_mode_snack_alert);
+                        return;
+                      }
+
+                      _group = _group.copyWith(
+                        isGrayscaleEnabled: !_group.isGrayscaleEnabled,
                       );
                       setState(() {});
                     },
@@ -323,6 +365,7 @@ class _CreateUpdateRestrictionGroupState
               activePeriods: List.of(_group.activePeriods),
               distractingApps: List.of(_group.distractingApps),
               isIntentPromptEnabled: _group.isIntentPromptEnabled,
+              isGrayscaleEnabled: _group.isGrayscaleEnabled,
             );
 
     await _updateAssociatedApps(

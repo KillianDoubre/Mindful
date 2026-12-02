@@ -19,6 +19,7 @@ import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
 import 'package:mindful/core/extensions/ext_num.dart';
 import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
+import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/common/time_text_short.dart';
@@ -53,6 +54,14 @@ class DatingTimerChart extends ConsumerWidget {
     );
 
     if (newTimerSec == null || newTimerSec == allowedTimeSec) return;
+    if (!context.mounted) return;
+
+    /// More time weakens the blocker: not allowed while locked
+    if (newTimerSec > allowedTimeSec &&
+        ref.read(parentalControlsProvider.notifier).isLockedNow) {
+      context.showSnackAlert(context.locale.invincible_mode_snack_alert);
+      return;
+    }
     // 0 is allowed: it means the discovery pages are always redirected.
     final newAllowedMinutes = max(0, newTimerSec ~/ 60);
     ref.read(wellBeingProvider.notifier).setDatingAppBlock(

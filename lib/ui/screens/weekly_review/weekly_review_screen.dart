@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/config/navigation/app_routes.dart';
 import 'package:mindful/core/services/weekly_review_repository.dart';
+import 'package:mindful/models/app_info.dart';
 import 'package:mindful/models/weekly_review.dart';
 import 'package:mindful/providers/apps/apps_info_provider.dart';
 import 'package:mindful/ui/common/glass_surface.dart';
@@ -389,6 +390,11 @@ class WeeklyStatsView extends ConsumerWidget {
             ),
           ],
         ),
+        if (stats.resistedImpulses + stats.continuedImpulses > 0 ||
+            stats.noisyApps.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _DistractionCard(stats: stats, apps: apps),
+        ],
         const SizedBox(height: 12),
         GlassSurface(
           showShadow: false,
@@ -493,6 +499,81 @@ class WeeklyStatsView extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Two signals to act on next week: impulses beaten at the mindful pause,
+/// and the apps whose notifications pulled the hardest.
+class _DistractionCard extends StatelessWidget {
+  const _DistractionCard({required this.stats, required this.apps});
+
+  final WeeklyStats stats;
+  final Map<String, AppInfo> apps;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final total = stats.resistedImpulses + stats.continuedImpulses;
+
+    return GlassSurface(
+      showShadow: false,
+      borderRadius: BorderRadius.circular(26),
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _CardTitle(
+            icon: FluentIcons.brain_circuit_20_regular,
+            title: 'Dépollution',
+          ),
+          if (total > 0) ...[
+            const SizedBox(height: 10),
+            Text(
+              '${stats.resistedImpulses} ouverture${stats.resistedImpulses > 1 ? 's' : ''} réflexe${stats.resistedImpulses > 1 ? 's' : ''} évitée${stats.resistedImpulses > 1 ? 's' : ''}',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: colors.primary,
+              ),
+            ),
+            Text(
+              'sur $total pause${total > 1 ? 's' : ''} consciente${total > 1 ? 's' : ''} · ${stats.continuedImpulses} poursuivie${stats.continuedImpulses > 1 ? 's' : ''}',
+              style: TextStyle(color: colors.onSurfaceVariant),
+            ),
+          ],
+          if (stats.noisyApps.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Les plus bruyantes · à couper ou regrouper',
+              style: theme.textTheme.labelLarge?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+            for (final app in stats.noisyApps)
+              Padding(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        apps[app.packageName]?.name.isNotEmpty == true
+                            ? apps[app.packageName]!.name
+                            : app.packageName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      '${app.count} notif.',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ],
+      ),
     );
   }
 }

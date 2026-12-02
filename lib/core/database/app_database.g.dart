@@ -3900,6 +3900,16 @@ class $RestrictionGroupsTableTable extends RestrictionGroupsTable
           defaultConstraints: GeneratedColumn.constraintIsAlways(
               'CHECK ("is_intent_prompt_enabled" IN (0, 1))'),
           defaultValue: const Constant(false));
+  static const VerificationMeta _isGrayscaleEnabledMeta =
+      const VerificationMeta('isGrayscaleEnabled');
+  @override
+  late final GeneratedColumn<bool> isGrayscaleEnabled = GeneratedColumn<bool>(
+      'is_grayscale_enabled', aliasedName, false,
+      type: DriftSqlType.bool,
+      requiredDuringInsert: false,
+      defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("is_grayscale_enabled" IN (0, 1))'),
+      defaultValue: const Constant(false));
   @override
   late final GeneratedColumnWithTypeConverter<List<String>, String>
       distractingApps = GeneratedColumn<String>(
@@ -3919,6 +3929,7 @@ class $RestrictionGroupsTableTable extends RestrictionGroupsTable
         periodDurationInMins,
         activePeriods,
         isIntentPromptEnabled,
+        isGrayscaleEnabled,
         distractingApps
       ];
   @override
@@ -3954,6 +3965,12 @@ class $RestrictionGroupsTableTable extends RestrictionGroupsTable
           isIntentPromptEnabled.isAcceptableOrUnknown(
               data['is_intent_prompt_enabled']!, _isIntentPromptEnabledMeta));
     }
+    if (data.containsKey('is_grayscale_enabled')) {
+      context.handle(
+          _isGrayscaleEnabledMeta,
+          isGrayscaleEnabled.isAcceptableOrUnknown(
+              data['is_grayscale_enabled']!, _isGrayscaleEnabledMeta));
+    }
     return context;
   }
 
@@ -3984,6 +4001,8 @@ class $RestrictionGroupsTableTable extends RestrictionGroupsTable
       isIntentPromptEnabled: attachedDatabase.typeMapping.read(
           DriftSqlType.bool,
           data['${effectivePrefix}is_intent_prompt_enabled'])!,
+      isGrayscaleEnabled: attachedDatabase.typeMapping.read(
+          DriftSqlType.bool, data['${effectivePrefix}is_grayscale_enabled'])!,
       distractingApps: $RestrictionGroupsTableTable.$converterdistractingApps
           .fromSql(attachedDatabase.typeMapping.read(DriftSqlType.string,
               data['${effectivePrefix}distracting_apps'])!),
@@ -4038,6 +4057,9 @@ class RestrictionGroup extends DataClass
   /// Ask the user to name their intention before opening an app in this group.
   final bool isIntentPromptEnabled;
 
+  /// Turn the whole screen grayscale while an app of this group is open.
+  final bool isGrayscaleEnabled;
+
   /// List of app's packages which are associated with the group.
   final List<String> distractingApps;
   const RestrictionGroup(
@@ -4049,6 +4071,7 @@ class RestrictionGroup extends DataClass
       required this.periodDurationInMins,
       required this.activePeriods,
       required this.isIntentPromptEnabled,
+      required this.isGrayscaleEnabled,
       required this.distractingApps});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4073,6 +4096,7 @@ class RestrictionGroup extends DataClass
           .toSql(activePeriods));
     }
     map['is_intent_prompt_enabled'] = Variable<bool>(isIntentPromptEnabled);
+    map['is_grayscale_enabled'] = Variable<bool>(isGrayscaleEnabled);
     {
       map['distracting_apps'] = Variable<String>($RestrictionGroupsTableTable
           .$converterdistractingApps
@@ -4091,6 +4115,7 @@ class RestrictionGroup extends DataClass
       periodDurationInMins: Value(periodDurationInMins),
       activePeriods: Value(activePeriods),
       isIntentPromptEnabled: Value(isIntentPromptEnabled),
+      isGrayscaleEnabled: Value(isGrayscaleEnabled),
       distractingApps: Value(distractingApps),
     );
   }
@@ -4113,6 +4138,7 @@ class RestrictionGroup extends DataClass
           .fromJson(serializer.fromJson<List<dynamic>>(json['activePeriods'])),
       isIntentPromptEnabled:
           serializer.fromJson<bool>(json['isIntentPromptEnabled']),
+      isGrayscaleEnabled: serializer.fromJson<bool>(json['isGrayscaleEnabled']),
       distractingApps:
           serializer.fromJson<List<String>>(json['distractingApps']),
     );
@@ -4135,6 +4161,7 @@ class RestrictionGroup extends DataClass
           $RestrictionGroupsTableTable.$converteractivePeriods
               .toJson(activePeriods)),
       'isIntentPromptEnabled': serializer.toJson<bool>(isIntentPromptEnabled),
+      'isGrayscaleEnabled': serializer.toJson<bool>(isGrayscaleEnabled),
       'distractingApps': serializer.toJson<List<String>>(distractingApps),
     };
   }
@@ -4148,6 +4175,7 @@ class RestrictionGroup extends DataClass
           int? periodDurationInMins,
           List<ActivePeriod>? activePeriods,
           bool? isIntentPromptEnabled,
+          bool? isGrayscaleEnabled,
           List<String>? distractingApps}) =>
       RestrictionGroup(
         id: id ?? this.id,
@@ -4159,6 +4187,7 @@ class RestrictionGroup extends DataClass
         activePeriods: activePeriods ?? this.activePeriods,
         isIntentPromptEnabled:
             isIntentPromptEnabled ?? this.isIntentPromptEnabled,
+        isGrayscaleEnabled: isGrayscaleEnabled ?? this.isGrayscaleEnabled,
         distractingApps: distractingApps ?? this.distractingApps,
       );
   RestrictionGroup copyWithCompanion(RestrictionGroupsTableCompanion data) {
@@ -4181,6 +4210,9 @@ class RestrictionGroup extends DataClass
       isIntentPromptEnabled: data.isIntentPromptEnabled.present
           ? data.isIntentPromptEnabled.value
           : this.isIntentPromptEnabled,
+      isGrayscaleEnabled: data.isGrayscaleEnabled.present
+          ? data.isGrayscaleEnabled.value
+          : this.isGrayscaleEnabled,
       distractingApps: data.distractingApps.present
           ? data.distractingApps.value
           : this.distractingApps,
@@ -4198,6 +4230,7 @@ class RestrictionGroup extends DataClass
           ..write('periodDurationInMins: $periodDurationInMins, ')
           ..write('activePeriods: $activePeriods, ')
           ..write('isIntentPromptEnabled: $isIntentPromptEnabled, ')
+          ..write('isGrayscaleEnabled: $isGrayscaleEnabled, ')
           ..write('distractingApps: $distractingApps')
           ..write(')'))
         .toString();
@@ -4213,6 +4246,7 @@ class RestrictionGroup extends DataClass
       periodDurationInMins,
       activePeriods,
       isIntentPromptEnabled,
+      isGrayscaleEnabled,
       distractingApps);
   @override
   bool operator ==(Object other) =>
@@ -4226,6 +4260,7 @@ class RestrictionGroup extends DataClass
           other.periodDurationInMins == this.periodDurationInMins &&
           other.activePeriods == this.activePeriods &&
           other.isIntentPromptEnabled == this.isIntentPromptEnabled &&
+          other.isGrayscaleEnabled == this.isGrayscaleEnabled &&
           other.distractingApps == this.distractingApps);
 }
 
@@ -4239,6 +4274,7 @@ class RestrictionGroupsTableCompanion
   final Value<int> periodDurationInMins;
   final Value<List<ActivePeriod>> activePeriods;
   final Value<bool> isIntentPromptEnabled;
+  final Value<bool> isGrayscaleEnabled;
   final Value<List<String>> distractingApps;
   const RestrictionGroupsTableCompanion({
     this.id = const Value.absent(),
@@ -4249,6 +4285,7 @@ class RestrictionGroupsTableCompanion
     this.periodDurationInMins = const Value.absent(),
     this.activePeriods = const Value.absent(),
     this.isIntentPromptEnabled = const Value.absent(),
+    this.isGrayscaleEnabled = const Value.absent(),
     this.distractingApps = const Value.absent(),
   });
   RestrictionGroupsTableCompanion.insert({
@@ -4260,6 +4297,7 @@ class RestrictionGroupsTableCompanion
     this.periodDurationInMins = const Value.absent(),
     this.activePeriods = const Value.absent(),
     this.isIntentPromptEnabled = const Value.absent(),
+    this.isGrayscaleEnabled = const Value.absent(),
     this.distractingApps = const Value.absent(),
   });
   static Insertable<RestrictionGroup> custom({
@@ -4271,6 +4309,7 @@ class RestrictionGroupsTableCompanion
     Expression<int>? periodDurationInMins,
     Expression<String>? activePeriods,
     Expression<bool>? isIntentPromptEnabled,
+    Expression<bool>? isGrayscaleEnabled,
     Expression<String>? distractingApps,
   }) {
     return RawValuesInsertable({
@@ -4284,6 +4323,8 @@ class RestrictionGroupsTableCompanion
       if (activePeriods != null) 'active_periods': activePeriods,
       if (isIntentPromptEnabled != null)
         'is_intent_prompt_enabled': isIntentPromptEnabled,
+      if (isGrayscaleEnabled != null)
+        'is_grayscale_enabled': isGrayscaleEnabled,
       if (distractingApps != null) 'distracting_apps': distractingApps,
     });
   }
@@ -4297,6 +4338,7 @@ class RestrictionGroupsTableCompanion
       Value<int>? periodDurationInMins,
       Value<List<ActivePeriod>>? activePeriods,
       Value<bool>? isIntentPromptEnabled,
+      Value<bool>? isGrayscaleEnabled,
       Value<List<String>>? distractingApps}) {
     return RestrictionGroupsTableCompanion(
       id: id ?? this.id,
@@ -4308,6 +4350,7 @@ class RestrictionGroupsTableCompanion
       activePeriods: activePeriods ?? this.activePeriods,
       isIntentPromptEnabled:
           isIntentPromptEnabled ?? this.isIntentPromptEnabled,
+      isGrayscaleEnabled: isGrayscaleEnabled ?? this.isGrayscaleEnabled,
       distractingApps: distractingApps ?? this.distractingApps,
     );
   }
@@ -4347,6 +4390,9 @@ class RestrictionGroupsTableCompanion
       map['is_intent_prompt_enabled'] =
           Variable<bool>(isIntentPromptEnabled.value);
     }
+    if (isGrayscaleEnabled.present) {
+      map['is_grayscale_enabled'] = Variable<bool>(isGrayscaleEnabled.value);
+    }
     if (distractingApps.present) {
       map['distracting_apps'] = Variable<String>($RestrictionGroupsTableTable
           .$converterdistractingApps
@@ -4366,6 +4412,7 @@ class RestrictionGroupsTableCompanion
           ..write('periodDurationInMins: $periodDurationInMins, ')
           ..write('activePeriods: $activePeriods, ')
           ..write('isIntentPromptEnabled: $isIntentPromptEnabled, ')
+          ..write('isGrayscaleEnabled: $isGrayscaleEnabled, ')
           ..write('distractingApps: $distractingApps')
           ..write(')'))
         .toString();
@@ -8074,6 +8121,7 @@ typedef $$RestrictionGroupsTableTableCreateCompanionBuilder
   Value<int> periodDurationInMins,
   Value<List<ActivePeriod>> activePeriods,
   Value<bool> isIntentPromptEnabled,
+  Value<bool> isGrayscaleEnabled,
   Value<List<String>> distractingApps,
 });
 typedef $$RestrictionGroupsTableTableUpdateCompanionBuilder
@@ -8086,6 +8134,7 @@ typedef $$RestrictionGroupsTableTableUpdateCompanionBuilder
   Value<int> periodDurationInMins,
   Value<List<ActivePeriod>> activePeriods,
   Value<bool> isIntentPromptEnabled,
+  Value<bool> isGrayscaleEnabled,
   Value<List<String>> distractingApps,
 });
 
@@ -8128,6 +8177,10 @@ class $$RestrictionGroupsTableTableFilterComposer
 
   ColumnFilters<bool> get isIntentPromptEnabled => $composableBuilder(
       column: $table.isIntentPromptEnabled,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isGrayscaleEnabled => $composableBuilder(
+      column: $table.isGrayscaleEnabled,
       builder: (column) => ColumnFilters(column));
 
   ColumnWithTypeConverterFilters<List<String>, List<String>, String>
@@ -8174,6 +8227,10 @@ class $$RestrictionGroupsTableTableOrderingComposer
       column: $table.isIntentPromptEnabled,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<bool> get isGrayscaleEnabled => $composableBuilder(
+      column: $table.isGrayscaleEnabled,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get distractingApps => $composableBuilder(
       column: $table.distractingApps,
       builder: (column) => ColumnOrderings(column));
@@ -8214,6 +8271,9 @@ class $$RestrictionGroupsTableTableAnnotationComposer
 
   GeneratedColumn<bool> get isIntentPromptEnabled => $composableBuilder(
       column: $table.isIntentPromptEnabled, builder: (column) => column);
+
+  GeneratedColumn<bool> get isGrayscaleEnabled => $composableBuilder(
+      column: $table.isGrayscaleEnabled, builder: (column) => column);
 
   GeneratedColumnWithTypeConverter<List<String>, String> get distractingApps =>
       $composableBuilder(
@@ -8259,6 +8319,7 @@ class $$RestrictionGroupsTableTableTableManager extends RootTableManager<
             Value<int> periodDurationInMins = const Value.absent(),
             Value<List<ActivePeriod>> activePeriods = const Value.absent(),
             Value<bool> isIntentPromptEnabled = const Value.absent(),
+            Value<bool> isGrayscaleEnabled = const Value.absent(),
             Value<List<String>> distractingApps = const Value.absent(),
           }) =>
               RestrictionGroupsTableCompanion(
@@ -8270,6 +8331,7 @@ class $$RestrictionGroupsTableTableTableManager extends RootTableManager<
             periodDurationInMins: periodDurationInMins,
             activePeriods: activePeriods,
             isIntentPromptEnabled: isIntentPromptEnabled,
+            isGrayscaleEnabled: isGrayscaleEnabled,
             distractingApps: distractingApps,
           ),
           createCompanionCallback: ({
@@ -8281,6 +8343,7 @@ class $$RestrictionGroupsTableTableTableManager extends RootTableManager<
             Value<int> periodDurationInMins = const Value.absent(),
             Value<List<ActivePeriod>> activePeriods = const Value.absent(),
             Value<bool> isIntentPromptEnabled = const Value.absent(),
+            Value<bool> isGrayscaleEnabled = const Value.absent(),
             Value<List<String>> distractingApps = const Value.absent(),
           }) =>
               RestrictionGroupsTableCompanion.insert(
@@ -8292,6 +8355,7 @@ class $$RestrictionGroupsTableTableTableManager extends RootTableManager<
             periodDurationInMins: periodDurationInMins,
             activePeriods: activePeriods,
             isIntentPromptEnabled: isIntentPromptEnabled,
+            isGrayscaleEnabled: isGrayscaleEnabled,
             distractingApps: distractingApps,
           ),
           withReferenceMapper: (p0) => p0

@@ -47,6 +47,11 @@ data class RestrictionGroup(
     val isIntentPromptEnabled: Boolean = false,
 
     /**
+     * Whether the screen turns grayscale while an app of the group is open.
+     */
+    val isGrayscaleEnabled: Boolean = false,
+
+    /**
      * Set of app package names associated with this group.
      */
     val distractingApps: Set<String> = emptySet(),
@@ -76,6 +81,7 @@ data class RestrictionGroup(
                 activePeriodEnd = jsonObject.optInt("activePeriodEnd", 0),
                 activePeriods = activePeriods,
                 isIntentPromptEnabled = jsonObject.optBoolean("isIntentPromptEnabled", false),
+                isGrayscaleEnabled = jsonObject.optBoolean("isGrayscaleEnabled", false),
                 distractingApps = JsonUtils.parseStringSet(
                     jsonObject.optJSONArray("distractingApps")?.toString()
                 )

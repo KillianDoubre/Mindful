@@ -94,6 +94,9 @@ class MindfulNotificationListenerService : NotificationListenerService() {
             }
         }
 
+        /** Whether the system currently delivers notifications to Mindful. */
+        val isConnected: Boolean get() = connectedListener != null
+
         /** Applies new settings to the running listener, if any. */
         fun applySettings(settings: NotificationSettings) {
             connectedListener?.updateNotificationSettings(settings)

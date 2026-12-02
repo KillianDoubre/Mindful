@@ -15,6 +15,7 @@ import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/services/method_channel_service.dart';
 import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/providers/system/mindful_settings_provider.dart';
+import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_fab_button.dart';
 import 'package:mindful/ui/dialogs/confirmation_dialog.dart';
 
@@ -24,6 +25,13 @@ class EmergencyFAB extends ConsumerWidget {
   });
 
   void _useEmergency(BuildContext context, WidgetRef ref) async {
+    /// No emergency pass while invincible mode is locked: the moment you
+    /// reach for it is exactly the moment it is meant to hold.
+    if (ref.read(parentalControlsProvider.notifier).isLockedNow) {
+      context.showSnackAlert(context.locale.invincible_mode_snack_alert);
+      return;
+    }
+
     int leftPasses = ref
         .read(mindfulSettingsProvider.notifier)
         .getUpdatedEmergencyPassCount();
@@ -40,6 +48,7 @@ class EmergencyFAB extends ConsumerWidget {
       title: context.locale.emergency_fab_button,
       info: context.locale.emergency_dialog_info(leftPasses),
       positiveLabel: context.locale.emergency_dialog_button_use_anyway,
+      positiveDelay: const Duration(seconds: 30),
     );
 
     if (!confirmed) return;

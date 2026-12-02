@@ -58,6 +58,7 @@ class RestrictionGroupsNotifier
     required List<ActivePeriod> activePeriods,
     required List<String> distractingApps,
     required bool isIntentPromptEnabled,
+    bool isGrayscaleEnabled = false,
   }) async {
     final newGroup = await _dao.insertRestrictionGroup(
       groupName: groupName,
@@ -68,6 +69,7 @@ class RestrictionGroupsNotifier
       activePeriods: activePeriods,
       distractingApps: distractingApps,
       isIntentPromptEnabled: isIntentPromptEnabled,
+      isGrayscaleEnabled: isGrayscaleEnabled,
     );
 
     state = {...state}..update(

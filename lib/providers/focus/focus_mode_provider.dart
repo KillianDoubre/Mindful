@@ -39,6 +39,11 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
   Timer? _activeSessionTimer;
   VoidCallback? _sessionCompletionCallback;
   bool _isAppPaused = false;
+  final Completer<void> _ready = Completer<void>();
+
+  /// Completes once the focus mode, profile and active session are loaded
+  /// from the database (before that, [state] holds the defaults).
+  Future<void> get ready => _ready.future;
 
   FocusModeNotifier()
       : super(FocusModeModel(
@@ -66,6 +71,7 @@ class FocusModeNotifier extends StateNotifier<FocusModeModel>
       focusProfile: focusProfile,
       activeSession: activeSession,
     );
+    if (!_ready.isCompleted) _ready.complete();
 
     /// Run after a delay to avoid database deadlock
     await Future.delayed(1.seconds, () {

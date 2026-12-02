@@ -31,7 +31,11 @@ import 'package:mindful/ui/screens/focus/focus_mode/focus_configurations.dart';
 import 'package:slide_action/slide_action.dart';
 
 class TabFocus extends StatelessWidget {
-  const TabFocus({super.key});
+  const TabFocus({super.key, this.autoStart = false});
+
+  /// Start a session with the current profile as soon as the screen opens
+  /// (one-tap start from the quick settings tile).
+  final bool autoStart;
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +48,8 @@ class TabFocus extends StatelessWidget {
         8.vSliverBox,
 
         const SliverActiveSessionAlert(),
+
+        if (autoStart) const _FocusAutoStarter().sliver,
 
         const FocusConfigurations(),
 
@@ -85,7 +91,7 @@ class TabFocus extends StatelessWidget {
                   color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
-              action: () => _startFocusSession(context, ref),
+              action: () => startFocusSession(context, ref),
             );
           },
         ).sliver,
@@ -97,39 +103,69 @@ class TabFocus extends StatelessWidget {
       ],
     );
   }
+}
 
-  void _startFocusSession(BuildContext context, WidgetRef ref) async {
-    final focusMode = ref.read(focusModeProvider);
+/// Starts a session once the focus profile is loaded, then steps aside.
+class _FocusAutoStarter extends ConsumerStatefulWidget {
+  const _FocusAutoStarter();
 
-    /// If another focus session is already active
-    if (focusMode.activeSession.value != null) {
-      context.showSnackAlert(
-        context.locale.focus_session_already_active_snack_alert,
-      );
-      return;
-    }
+  @override
+  ConsumerState<_FocusAutoStarter> createState() => _FocusAutoStarterState();
+}
 
-    // If no distracting apps selected
-    if (focusMode.focusProfile.distractingApps.isEmpty) {
-      context.showSnackAlert(
-        context.locale.focus_session_minimum_apps_snack_alert,
-      );
-      return;
-    }
+class _FocusAutoStarterState extends ConsumerState<_FocusAutoStarter> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await ref.read(focusModeProvider.notifier).ready;
+      if (!mounted) return;
+      // An already running session is not an error here: just show it
+      if (ref.read(focusModeProvider).activeSession.value != null) {
+        Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
+        return;
+      }
+      await startFocusSession(context, ref);
+    });
+  }
 
-    await ref.read(focusModeProvider.notifier).startNewSession();
-    final session = ref.read(focusModeProvider).activeSession.valueOrNull;
-    final selectedSystemId = await ref.read(selectedFocusSystemProvider.future);
-    if (session != null) {
-      await SystemsRepository.instance.linkFocusSession(
-        session.id,
-        selectedSystemId,
-      );
-    }
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
 
-    await Future.delayed(300.ms);
-    if (context.mounted) {
-      Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
-    }
+/// Validates and starts a focus session with the current profile, then opens
+/// the active session screen.
+Future<void> startFocusSession(BuildContext context, WidgetRef ref) async {
+  final focusMode = ref.read(focusModeProvider);
+
+  /// If another focus session is already active
+  if (focusMode.activeSession.value != null) {
+    context.showSnackAlert(
+      context.locale.focus_session_already_active_snack_alert,
+    );
+    return;
+  }
+
+  // If no distracting apps selected
+  if (focusMode.focusProfile.distractingApps.isEmpty) {
+    context.showSnackAlert(
+      context.locale.focus_session_minimum_apps_snack_alert,
+    );
+    return;
+  }
+
+  await ref.read(focusModeProvider.notifier).startNewSession();
+  final session = ref.read(focusModeProvider).activeSession.valueOrNull;
+  final selectedSystemId = await ref.read(selectedFocusSystemProvider.future);
+  if (session != null) {
+    await SystemsRepository.instance.linkFocusSession(
+      session.id,
+      selectedSystemId,
+    );
+  }
+
+  await Future.delayed(300.ms);
+  if (context.mounted) {
+    Navigator.of(context).pushNamed(AppRoutes.activeSessionPath);
   }
 }

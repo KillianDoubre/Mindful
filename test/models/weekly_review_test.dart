@@ -151,6 +151,55 @@ void main() {
     });
   });
 
+  group('distraction signals', () {
+    test('keeps the 3 noisiest apps, loudest first', () {
+      final result = WeeklyStats.aggregate(
+        weekStart: monday,
+        appsUsageByDay: const [],
+        previousScreenTime: null,
+        focusSeconds: 0,
+        notificationsCount: 0,
+        systems: const [],
+        completedTasks: const [],
+        overdueTasks: 0,
+        notificationsByApp: const {'a': 2, 'b': 40, 'c': 7, 'd': 12, 'e': 0},
+        resistedImpulses: 9,
+        continuedImpulses: 4,
+      );
+
+      expect(result.noisyApps.map((app) => app.packageName), ['b', 'd', 'c']);
+      expect(result.noisyApps.first.count, 40);
+      expect(result.resistedImpulses, 9);
+      expect(result.continuedImpulses, 4);
+    });
+
+    test('survive a JSON round trip, and default to empty for old reviews', () {
+      final original = WeeklyStats.aggregate(
+        weekStart: monday,
+        appsUsageByDay: const [],
+        previousScreenTime: null,
+        focusSeconds: 0,
+        notificationsCount: 0,
+        systems: const [],
+        completedTasks: const [],
+        overdueTasks: 0,
+        notificationsByApp: const {'x': 5},
+        resistedImpulses: 3,
+        continuedImpulses: 1,
+      );
+      final copy = WeeklyStats.tryDecode(original.encode())!;
+      expect(copy.noisyApps.single.packageName, 'x');
+      expect(copy.noisyApps.single.count, 5);
+      expect(copy.resistedImpulses, 3);
+      expect(copy.continuedImpulses, 1);
+
+      final old = WeeklyStats.fromJson({'daily': []});
+      expect(old.noisyApps, isEmpty);
+      expect(old.resistedImpulses, 0);
+      expect(old.continuedImpulses, 0);
+    });
+  });
+
   group('formatting', () {
     test('formatWeekRange within a month', () {
       expect(formatWeekRange(monday), '14 – 20 sept.');

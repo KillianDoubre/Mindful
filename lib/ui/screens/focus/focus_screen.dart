@@ -16,9 +16,12 @@ import 'package:mindful/ui/screens/focus/focus_mode/tab_focus.dart';
 import 'package:mindful/ui/screens/focus/focus_timeline/tab_focus_timeline.dart';
 
 class FocusScreen extends StatelessWidget {
-  const FocusScreen({super.key, this.initialTabIndex});
+  const FocusScreen({super.key, this.initialTabIndex, this.autoStart = false});
 
   final int? initialTabIndex;
+
+  /// Start a session right away (quick settings tile).
+  final bool autoStart;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +32,7 @@ class FocusScreen extends StatelessWidget {
           icon: FluentIcons.target_arrow_20_regular,
           filledIcon: FluentIcons.target_arrow_20_filled,
           titleText: context.locale.focus_tab_title,
-          sliverBody: const TabFocus(),
+          sliverBody: TabFocus(autoStart: autoStart),
         ),
         NavbarItem(
           icon: FluentIcons.history_20_regular,

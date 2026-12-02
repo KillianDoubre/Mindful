@@ -25,6 +25,7 @@ import 'package:mindful/providers/usage/todays_apps_usage_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/sliver_active_session_alert.dart';
+import 'package:mindful/ui/common/sliver_services_health_alert.dart';
 import 'package:mindful/ui/common/default_refresh_indicator.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/controllers/tab_controller_provider.dart';
@@ -60,6 +61,9 @@ class TabDashboard extends ConsumerWidget {
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
+          /// Protections silently switched off (hidden when all is well)
+          const SliverServicesHealthAlert(),
+
           /// Active session
           const SliverActiveSessionAlert(),
 

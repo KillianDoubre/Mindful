@@ -18,16 +18,20 @@ import com.mindful.android.enums.RestrictionType
 import com.mindful.android.models.RestrictionState
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
+import com.mindful.android.utils.ImpulseStats
 import com.mindful.android.utils.ThreadUtils
 import com.mindful.android.helpers.storage.SharedPrefsHelper
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.random.Random
 
 object OverlayBuilder {
     private const val TASKS_DEEP_LINK = "com.mindful.android://open/tasks"
 
-    /// Seconds the user must wait before the conscious-opening
-    /// "Continue" button becomes tappable.
+    /// Fallback pause length when the countdown state cannot be read.
+    /// The real one grows with each opening of the day (see [ImpulseStats]).
     private const val UNLOCK_DELAY_SECONDS = 15
 
     @MainThread
@@ -198,12 +202,21 @@ object OverlayBuilder {
         // The continue button only unlocks once the countdown has elapsed AND the
         // restriction check has resolved (see [resolveIntentionLimit]). Seconds left
         // are kept on the countdown view's tag so both paths can read the state.
+        // Each opening of the day waits longer (10s -> 15s -> 25s -> 35s)
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+        val unlockDelaySec = ImpulseStats.delaySecondsFor(
+            ImpulseStats.opensOn(
+                SharedPrefsHelper.recordImpulse(context, ImpulseStats.Event.OPEN),
+                today,
+            )
+        )
+
         val countdownTxt =
             sheetView.findViewById<TextView>(R.id.overlay_sheet_intention_countdown)
-        countdownTxt.tag = UNLOCK_DELAY_SECONDS
-        countdownTxt.text = UNLOCK_DELAY_SECONDS.toString()
+        countdownTxt.tag = unlockDelaySec
+        countdownTxt.text = unlockDelaySec.toString()
 
-        val countDownTimer = object : CountDownTimer(UNLOCK_DELAY_SECONDS * 1000L, 1000L) {
+        val countDownTimer = object : CountDownTimer(unlockDelaySec * 1000L, 1000L) {
             override fun onTick(millisUntilFinished: Long) {
                 val secondsLeft = ((millisUntilFinished + 999L) / 1000L).toInt()
                 countdownTxt.tag = secondsLeft
@@ -236,6 +249,7 @@ object OverlayBuilder {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.applicationContext.startActivity(homeIntent)
+                SharedPrefsHelper.recordImpulse(context, ImpulseStats.Event.RESISTED)
                 dismissOverlay.invoke()
             }
 
@@ -249,6 +263,7 @@ object OverlayBuilder {
                     )
                 )
             } else {
+                SharedPrefsHelper.recordImpulse(context, ImpulseStats.Event.CONTINUED)
                 onIntentionConfirmed.invoke()
             }
             dismissOverlay.invoke()
@@ -272,6 +287,8 @@ object OverlayBuilder {
         }.getOrNull() ?: return
 
         fun openInMindful(uri: String) {
+            // Picking a better use of the moment is a resisted impulse too
+            SharedPrefsHelper.recordImpulse(context, ImpulseStats.Event.RESISTED)
             runCatching {
                 context.applicationContext.startActivity(
                     AppUtils.getIntentForMindfulUri(context, uri)

@@ -56,6 +56,10 @@ class RestrictionGroupsTable extends Table {
   BoolColumn get isIntentPromptEnabled =>
       boolean().withDefault(const Constant(false))();
 
+  /// Turn the whole screen grayscale while an app of this group is open.
+  BoolColumn get isGrayscaleEnabled =>
+      boolean().withDefault(const Constant(false))();
+
   /// List of app's packages which are associated with the group.
   TextColumn get distractingApps => text()
       .map(const StringListConverter())

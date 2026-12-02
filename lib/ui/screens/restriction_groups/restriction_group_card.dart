@@ -222,8 +222,12 @@ class RestrictionGroupCard extends ConsumerWidget {
         !isBetweenWindow &&
         (group.activePeriods.isNotEmpty || group.periodDurationInMins > 0));
 
+    /// A group holding the mindful pause is a protection on its own
+    final holdsLockedPause = group.isIntentPromptEnabled &&
+        ref.read(parentalControlsProvider.notifier).isLockedNow;
+
     /// Return if cannot delete
-    if (!canModifyTimer || !canModifyActivePeriod) {
+    if (!canModifyTimer || !canModifyActivePeriod || holdsLockedPause) {
       context.showSnackAlert(
         context.locale.invincible_mode_snack_alert,
       );

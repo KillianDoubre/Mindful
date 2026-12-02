@@ -16,7 +16,10 @@ import 'package:mindful/ui/screens/productivity/task_editor_sheet.dart';
 /// capture at the top, pending tasks grouped by due date, finished ones
 /// folded away at the bottom, and everything editable in place.
 class TasksScreen extends ConsumerStatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.openEditorOnStart = false});
+
+  /// Open the editor for a new item right away (launcher shortcut).
+  final bool openEditorOnStart;
 
   @override
   ConsumerState<TasksScreen> createState() => _TasksScreenState();
@@ -31,6 +34,16 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   ProductivityItemsNotifier get _notifier => ref.read(
         productivityItemsProvider(ProductivityItemType.task).notifier,
       );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.openEditorOnStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openEditor();
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

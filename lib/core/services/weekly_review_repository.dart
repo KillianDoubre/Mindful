@@ -16,6 +16,7 @@ import 'package:mindful/core/services/productivity_repository.dart';
 import 'package:mindful/core/services/systems_repository.dart';
 import 'package:mindful/models/productivity_item.dart';
 import 'package:mindful/models/weekly_review.dart';
+import 'package:mindful/models/impulse_day.dart';
 
 /// Sunday reviews: computes a week's stats and stores the reviews.
 ///
@@ -168,6 +169,13 @@ class WeeklyReviewRepository {
     final focus = await dao.fetchSessionsDurationForInterval(weekStart, weekEnd);
     final notifications =
         await dao.fetchNotificationsCountForInterval(weekStart, weekEnd);
+    final notificationsByApp =
+        await dao.fetchNotificationsCountPerApp(weekStart, weekEnd);
+    final impulses = ImpulseDay.totalBetween(
+      await _impulseDays(),
+      weekStart,
+      weekEnd,
+    );
 
     final productivity = ProductivityRepository.instance;
     final completions = await productivity.loadCompletions(weekStart, weekEnd);
@@ -195,7 +203,21 @@ class WeeklyReviewRepository {
           .map((completion) => completion.title)
           .toList(),
       overdueTasks: overdue,
+      notificationsByApp: notificationsByApp,
+      resistedImpulses: impulses.resisted,
+      continuedImpulses: impulses.continued,
     );
+  }
+
+  Future<List<ImpulseDay>> _impulseDays() async {
+    try {
+      return ImpulseDay.parseAll(
+        await MethodChannelService.instance.getImpulseStats(),
+      );
+    } catch (error) {
+      debugPrint('WeeklyReviewRepository: impulse stats unavailable: $error');
+      return const [];
+    }
   }
 
   Future<Map<String, int>> _liveUsage(DateTime start, DateTime end) async {

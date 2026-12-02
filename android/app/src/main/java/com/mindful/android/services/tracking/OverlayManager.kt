@@ -43,14 +43,23 @@ class OverlayManager(
     val hasSheetOverlay: Boolean
         get() = sheetReserved.get()
 
+    /// The app the sheet is covering, while one is shown.
+    @Volatile
+    var sheetPackage: String? = null
+        private set
+
     /// Reserves the single sheet slot, publishing the state the accessibility
     /// service reads to stand down while an app is covered by the overlay.
-    private fun reserveSheet(): Boolean =
+    private fun reserveSheet(packageName: String): Boolean =
         sheetReserved.compareAndSet(false, true).also {
-            if (it) BlockingOverlayState.setVisible(true)
+            if (it) {
+                sheetPackage = packageName
+                BlockingOverlayState.setVisible(true)
+            }
         }
 
     private fun releaseSheet() {
+        sheetPackage = null
         sheetReserved.set(false)
         BlockingOverlayState.setVisible(false)
     }
@@ -84,7 +93,7 @@ class OverlayManager(
         restrictionState: RestrictionState,
         addReminderWithDelay: ((futureMinutes: Int) -> Unit)? = null,
     ) {
-        if (!reserveSheet()) return
+        if (!reserveSheet(packageName)) return
 
         ThreadUtils.runOnMainThread {
             runCatching {
@@ -147,7 +156,7 @@ class OverlayManager(
         isLimitCheckPending: Boolean = false,
         onIntentionConfirmed: () -> Unit,
     ) {
-        if (!reserveSheet()) return
+        if (!reserveSheet(packageName)) return
 
         ThreadUtils.runOnMainThread {
             runCatching {

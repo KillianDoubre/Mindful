@@ -149,6 +149,14 @@ class FgMethodCallHandler(
                 result.success(SharedPrefsHelper.getDatingScreenTimesMs(context))
             }
 
+            "getServicesHealth" -> {
+                result.success(ServiceAccessGuard.health(context))
+            }
+
+            "getImpulseStats" -> {
+                result.success(SharedPrefsHelper.recordImpulse(context, null))
+            }
+
             "getNativeCrashLogs" -> {
                 result.success(SharedPrefsHelper.getCrashLogsArrayJsonString(context))
             }

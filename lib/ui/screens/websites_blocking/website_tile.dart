@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/config/hero_tags.dart';
 import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
+import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
 import 'package:mindful/ui/common/default_slide_to_remove.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
@@ -32,12 +33,16 @@ class WebsiteTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    /// Removing a site weakens the filter: not allowed while locked
+    ref.watch(parentalControlsProvider);
+    final isLocked = ref.read(parentalControlsProvider.notifier).isLockedNow;
+
     return DefaultHero(
       tag: HeroTags.websiteTileTag(websitehost),
       child: DefaultSlideToRemove(
         key: Key(websitehost),
         position: position ?? ItemPosition.none,
-        removable: isRemovable,
+        removable: isRemovable && !isLocked,
         onDismiss: () => ref
             .read(wellBeingProvider.notifier)
             .insertRemoveBlockedSite(websitehost, false),

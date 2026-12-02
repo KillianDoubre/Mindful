@@ -16,13 +16,9 @@ import 'package:mindful/core/enums/item_position.dart';
 import 'package:mindful/core/enums/usage_type.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/core/extensions/ext_duration.dart';
-import 'package:mindful/core/extensions/ext_int.dart';
-import 'package:mindful/core/extensions/ext_num.dart';
-import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/config/app_constants.dart';
 import 'package:mindful/models/usage_model.dart';
 import 'package:mindful/ui/common/default_list_tile.dart';
-import 'package:mindful/ui/common/default_segmented_button.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -44,62 +40,14 @@ class SliverUsageCards extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverList.list(
       children: [
-        /// Usage type selector
-        DefaultSegmentedButton<UsageType>(
-          selected: usageType,
-          onChanged: (value) => onUsageTypeChanged(value),
-          segments: [
-            SegmentItem(
-              icon: FluentIcons.phone_screen_time_20_regular,
-              filledIcon: FluentIcons.phone_screen_time_20_filled,
-              label: context.locale.screen_segment_label,
-              value: UsageType.screenUsage,
-            ),
-            SegmentItem(
-              icon: FluentIcons.earth_20_regular,
-              filledIcon: FluentIcons.earth_20_filled,
-              label: context.locale.data_segment_label,
-              value: UsageType.networkUsage,
-            ),
-          ],
-        ).leftCentered,
-
-        /// Usage info cards
-        usageType == UsageType.screenUsage
-
-            /// Screen usage card
-            ? _buildUsageCard(
-                context,
-                position: ItemPosition.none,
-                icon: FluentIcons.phone_20_regular,
-                title: context.locale.screen_time_label,
-                subtitle: usage.screenTime.seconds.toTimeFull(context),
-              )
-
-            /// Mobile and Wifi usage card
-            : Row(
-                children: [
-                  Expanded(
-                    child: _buildUsageCard(
-                      context,
-                      position: ItemPosition.left,
-                      icon: FluentIcons.cellular_data_1_20_filled,
-                      title: context.locale.mobile_label,
-                      subtitle: usage.mobileData.toData(),
-                    ),
-                  ),
-                  4.hBox,
-                  Expanded(
-                    child: _buildUsageCard(
-                      context,
-                      position: ItemPosition.right,
-                      icon: FluentIcons.wifi_1_20_filled,
-                      title: context.locale.wifi_label,
-                      subtitle: usage.wifiData.toData(),
-                    ),
-                  ),
-                ],
-              ),
+        /// Screen usage card
+        _buildUsageCard(
+          context,
+          position: ItemPosition.none,
+          icon: FluentIcons.phone_20_regular,
+          title: context.locale.screen_time_label,
+          subtitle: usage.screenTime.seconds.toTimeFull(context),
+        ),
       ],
     );
   }

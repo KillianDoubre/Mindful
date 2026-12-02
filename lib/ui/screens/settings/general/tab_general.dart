@@ -27,6 +27,7 @@ import 'package:mindful/ui/dialogs/input_field_dialog.dart';
 import 'package:mindful/ui/common/rounded_container.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
 import 'package:mindful/ui/common/default_dropdown_tile.dart';
+import 'package:mindful/ui/common/sliver_app_version_info.dart';
 import 'package:mindful/ui/common/sliver_tabs_bottom_padding.dart';
 import 'package:mindful/ui/common/styled_text.dart';
 import 'package:mindful/ui/permissions/battery_permission_tile.dart';
@@ -247,7 +248,34 @@ class TabGeneral extends ConsumerWidget {
           onPressed: () => _openAutoStartSettings(context),
         ).sliver,
 
+        /// About (logo, tagline and versions)
+        32.vSliverBox,
+        const _AboutFooter().sliver,
+        8.vSliverBox,
+        const SliverAppVersionInfo(),
+
         const SliverTabsBottomPadding(),
+      ],
+    );
+  }
+}
+
+class _AboutFooter extends StatelessWidget {
+  const _AboutFooter();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        RoundedContainer(
+          circularRadius: 48,
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          padding: const EdgeInsets.all(12),
+          child: const Icon(FluentIcons.target_arrow_20_regular, size: 32),
+        ),
+        8.vBox,
+        const StyledText("Mindful", fontSize: 20, fontWeight: FontWeight.bold),
+        StyledText(context.locale.mindful_tagline, isSubtitle: true),
       ],
     );
   }

@@ -67,6 +67,11 @@ class RestrictionManager(
         Log.d(TAG, "updateFocusedApps: Focus apps updated: $focusedApps")
     }
 
+    fun isGrayscaleApp(packageName: String): Boolean =
+        restrictionGroups.values.any { group ->
+            group.isGrayscaleEnabled && group.distractingApps.contains(packageName)
+        }
+
     fun getIntentPromptGroup(packageName: String): RestrictionGroup? =
         restrictionGroups.values.firstOrNull { group ->
             group.isIntentPromptEnabled && group.distractingApps.contains(packageName)

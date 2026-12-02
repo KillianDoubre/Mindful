@@ -34,17 +34,33 @@
         <categories android:name="android.shortcut.static" />
     </shortcut>
 
-    <!--  Parental controls shortcut  -->
+    <!--  New task shortcut  -->
     <shortcut
         android:enabled="true"
-        android:icon="@drawable/ic_parental_controls"
-        android:shortcutId="parentalControls"
-        android:shortcutLongLabel="@string/shortcut_parental_controls_description"
-        android:shortcutShortLabel="@string/shortcut_parental_controls_label"
+        android:icon="@drawable/ic_shortcut_new_task"
+        android:shortcutId="newTask"
+        android:shortcutLongLabel="@string/shortcut_new_task_description"
+        android:shortcutShortLabel="@string/shortcut_new_task_label"
         tools:ignore="UnusedAttribute">
         <intent
             android:action="android.intent.action.VIEW"
-            android:data="com.mindful.android://open/parentalControls"
+            android:data="com.mindful.android://open/tasks?new=true"
+            android:targetClass="com.mindful.android.MainActivity" />
+
+        <categories android:name="android.shortcut.static" />
+    </shortcut>
+
+    <!--  New note shortcut  -->
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_new_note"
+        android:shortcutId="newNote"
+        android:shortcutLongLabel="@string/shortcut_new_note_description"
+        android:shortcutShortLabel="@string/shortcut_new_note_label"
+        tools:ignore="UnusedAttribute">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="com.mindful.android://open/notes?new=true"
             android:targetClass="com.mindful.android.MainActivity" />
 
         <categories android:name="android.shortcut.static" />

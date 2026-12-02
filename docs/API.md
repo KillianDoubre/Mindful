@@ -36,6 +36,8 @@ Mindful supports **deep linking** for external apps, browsers, or command-line t
       - `tab` (Optional)  
           - `0` → Focus (Default)  
           - `1` → Timeline  
+      - `start` (Optional)  
+          - `true` → Starts a session with the current focus profile right away (quick settings tile)  
           
   * ### `/activeSession`  
     - **Description:** Opens the active session screen.  
@@ -43,14 +45,10 @@ Mindful supports **deep linking** for external apps, browsers, or command-line t
   
   * ### `/appDashboard`  
     - **Description:** Opens the app's dashboard screen with the specified parameters.  
-    - **Example:** `com.mindful.android://open/appDashboard?package=com.instagram.android&usageType=1&day=2025-06-28`
+    - **Example:** `com.mindful.android://open/appDashboard?package=com.instagram.android&day=2025-06-28`
     - **Parameters:**  
       - `package` (Required)
           - Package name of the targeted app  
-          
-      - `usageType` (Optional)  
-          - `0` → Screen usage (Default)  
-          - `1` → Network usage  
           
       - `day` (Optional)  
           - Targeted day's date formatted as string (yyyy-mm-dd)
@@ -88,9 +86,22 @@ Mindful supports **deep linking** for external apps, browsers, or command-line t
     - **Parameters:**  
       - `tab` (Optional)  
           - `0` → General (Default)  
-          - `1` → Database  
-          - `2` → About  
+          - `1` → Database (About is at the bottom of General)  
   
+  * ### `/tasks` and `/notes`  
+    - **Description:** Opens the tasks or notes screen.  
+    - **Example:** `com.mindful.android://open/tasks?new=true`
+    - **Parameters:**  
+      - `new` (Optional)  
+          - `true` → Opens the editor for a new task / note (launcher shortcuts)  
+
+  * ### `/capture`  
+    - **Description:** Saves shared text as a task or a note. Text shared to Mindful through the Android share menu lands here.  
+    - **Example:** `com.mindful.android://open/capture?text=Acheter%20du%20pain`
+    - **Parameters:**  
+      - `text` (Required) → The shared text  
+      - `subject` (Optional) → Used as the title when present  
+
   * ### `/changeLogs`  
     - **Description:** Opens the latest changelogs screen.  
     - **Example:** `com.mindful.android://open/changeLogs`

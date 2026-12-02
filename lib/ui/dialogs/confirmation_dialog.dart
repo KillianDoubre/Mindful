@@ -8,6 +8,8 @@
  *
  */
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:mindful/core/extensions/ext_build_context.dart';
 import 'package:mindful/ui/transitions/default_hero.dart';
@@ -17,6 +19,9 @@ import 'package:mindful/ui/common/styled_text.dart';
 /// Animates the hero widget to a alert dialog for the confirmation with the provided configurations
 ///
 /// Returns a boolean indicating the user's intention TRUE if confirm otherwise FALSE
+///
+/// With [positiveDelay] the positive button stays disabled, showing a
+/// countdown, until that delay has elapsed (a cooling-off barrier).
 Future<bool> showConfirmationDialog({
   required BuildContext context,
   required Object heroTag,
@@ -26,6 +31,7 @@ Future<bool> showConfirmationDialog({
   required String positiveLabel,
   bool isBarrierDismissible = true,
   String? negativeLabel,
+  Duration positiveDelay = Duration.zero,
 }) async {
   return await Navigator.of(context).push<bool>(
         HeroPageRoute(
@@ -37,13 +43,14 @@ Future<bool> showConfirmationDialog({
             icon: icon,
             positiveLabel: positiveLabel,
             negativeLabel: negativeLabel ?? context.locale.dialog_button_cancel,
+            positiveDelay: positiveDelay,
           ),
         ),
       ) ??
       false;
 }
 
-class _ConfirmationDialog extends StatelessWidget {
+class _ConfirmationDialog extends StatefulWidget {
   const _ConfirmationDialog({
     required this.heroTag,
     required this.title,
@@ -51,6 +58,7 @@ class _ConfirmationDialog extends StatelessWidget {
     required this.icon,
     required this.positiveLabel,
     required this.negativeLabel,
+    required this.positiveDelay,
   });
 
   final Object heroTag;
@@ -59,9 +67,46 @@ class _ConfirmationDialog extends StatelessWidget {
   final IconData icon;
   final String positiveLabel;
   final String negativeLabel;
+  final Duration positiveDelay;
+
+  @override
+  State<_ConfirmationDialog> createState() => _ConfirmationDialogState();
+}
+
+class _ConfirmationDialogState extends State<_ConfirmationDialog> {
+  late int _secondsLeft = widget.positiveDelay.inSeconds;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_secondsLeft > 0) {
+      _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (!mounted) return;
+        setState(() => _secondsLeft--);
+        if (_secondsLeft <= 0) timer.cancel();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final heroTag = widget.heroTag;
+    final title = widget.title;
+    final info = widget.info;
+    final icon = widget.icon;
+    final negativeLabel = widget.negativeLabel;
+    final isWaiting = _secondsLeft > 0;
+    final positiveLabel = isWaiting
+        ? "${widget.positiveLabel} ($_secondsLeft)"
+        : widget.positiveLabel;
+
     return SafeArea(
       child: Container(
         margin: const EdgeInsets.all(48),
@@ -105,7 +150,9 @@ class _ConfirmationDialog extends StatelessWidget {
                 ),
                 FittedBox(
                   child: FilledButton.tonal(
-                    onPressed: () => Navigator.maybePop(context, true),
+                    onPressed: isWaiting
+                        ? null
+                        : () => Navigator.maybePop(context, true),
                     child: Text(
                       positiveLabel,
                       overflow: TextOverflow.clip,

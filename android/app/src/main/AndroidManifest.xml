@@ -95,6 +95,15 @@
                     android:scheme="com.mindful.android" />
             </intent-filter>
 
+            <!-- Share text to Mindful: saved as a task or a note -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+
             <!-- Default -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

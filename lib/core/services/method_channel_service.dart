@@ -101,6 +101,17 @@ class MethodChannelService {
     );
   }
 
+  /// State of the system-bound protections after a native repair attempt:
+  /// `accessibility`, `notificationAccess`, `notificationListener`,
+  /// `notificationsNeeded` and `secureSettings`.
+  Future<Map<String, bool>> getServicesHealth() async =>
+      await _methodChannel.invokeMapMethod<String, bool>('getServicesHealth') ??
+      const {};
+
+  /// Raw daily counters of the mindful pause, parsed by [ImpulseDay.parseAll].
+  Future<String> getImpulseStats() async =>
+      await _methodChannel.invokeMethod<String>('getImpulseStats') ?? '';
+
   /// Gets all the stored native crash logs and clears them afterward.
   Future<List<CrashLogsTableCompanion>> getNativeCrashLogs() async {
     List<CrashLogsTableCompanion> crashLogs = [];

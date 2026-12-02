@@ -203,6 +203,7 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
     required int periodDurationInMins,
     required List<ActivePeriod> activePeriods,
     required bool isIntentPromptEnabled,
+    bool isGrayscaleEnabled = false,
   }) async =>
       into(restrictionGroupsTable).insertReturning(
         RestrictionGroupsTableCompanion.insert(
@@ -214,6 +215,7 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
           periodDurationInMins: Value(periodDurationInMins),
           activePeriods: Value(activePeriods),
           isIntentPromptEnabled: Value(isIntentPromptEnabled),
+          isGrayscaleEnabled: Value(isGrayscaleEnabled),
         ),
         mode: InsertMode.insertOrReplace,
       );
@@ -498,6 +500,25 @@ class DynamicRecordsDao extends DatabaseAccessor<AppDatabase>
     });
 
     return countsMap;
+  }
+
+  /// Number of notifications per app package for the provided interval.
+  Future<Map<String, int>> fetchNotificationsCountPerApp(
+    DateTime start,
+    DateTime end,
+  ) async {
+    final count = notificationsTable.id.count();
+    final rows = await (selectOnly(notificationsTable)
+          ..where(notificationsTable.timeStamp.isBetweenValues(start, end))
+          ..addColumns([notificationsTable.packageName, count])
+          ..groupBy([notificationsTable.packageName]))
+        .get();
+
+    return {
+      for (final row in rows)
+        if (row.read(notificationsTable.packageName) != null)
+          row.read(notificationsTable.packageName)!: row.read(count) ?? 0,
+    };
   }
 
   /// Mark all notifications with the provided IDs as read.

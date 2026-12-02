@@ -19,6 +19,7 @@ import com.mindful.android.enums.DndWakeLock
 import com.mindful.android.models.Wellbeing
 import com.mindful.android.utils.AppUtils
 import com.mindful.android.utils.DateTimeUtils
+import com.mindful.android.utils.ImpulseStats
 import com.mindful.android.utils.JsonUtils
 import org.json.JSONArray
 import org.json.JSONObject
@@ -38,6 +39,7 @@ object SharedPrefsHelper {
     private const val PREF_KEY_NOTIFICATION_SETTINGS = "notificationSettings"
     private const val PREF_KEY_TASK_REMINDER_CODES = "taskReminderCodes"
     private const val PREF_KEY_INTENTION_SUGGESTIONS = "intentionSuggestions"
+    private const val PREF_KEY_IMPULSE_STATS = "impulseStats"
 
     private var mListenablePrefs: SharedPreferences? = null
     private const val LISTENABLE_PREFS_BOX = "UniquePrefs"
@@ -144,6 +146,22 @@ object SharedPrefsHelper {
             return json
         }
         return mUniquePrefs!!.getString(PREF_KEY_INTENTION_SUGGESTIONS, "{}") ?: "{}"
+    }
+
+    /**
+     * Counts [event] for today in the mindful-pause stats and returns the
+     * updated raw rows (see [ImpulseStats]). Reads only when [event] is null.
+     */
+    @Synchronized
+    fun recordImpulse(context: Context, event: ImpulseStats.Event?): String {
+        checkAndInitializeUniquePrefs(context)
+        val raw = mUniquePrefs!!.getString(PREF_KEY_IMPULSE_STATS, "") ?: ""
+        if (event == null) return raw
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            .format(java.util.Date())
+        val updated = ImpulseStats.record(raw, today, event)
+        mUniquePrefs!!.edit().putString(PREF_KEY_IMPULSE_STATS, updated).apply()
+        return updated
     }
 
     /**

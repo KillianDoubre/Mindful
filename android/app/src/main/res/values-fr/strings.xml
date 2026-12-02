@@ -56,6 +56,10 @@
     <string name="shortcut_upcoming_notifications_description">Consultez les prochaines notifications regroupées.</string>
     <string name="shortcut_parental_controls_label">Contrôle parental</string>
     <string name="shortcut_parental_controls_description">Gérez le contrôle parental et les réglages de sécurité</string>
+    <string name="shortcut_new_task_label">Nouvelle tâche</string>
+    <string name="shortcut_new_task_description">Noter une tâche sans détour</string>
+    <string name="shortcut_new_note_label">Nouvelle note</string>
+    <string name="shortcut_new_note_description">Écrire une note tout de suite</string>
     <string name="focus_quick_tile_status_active">Active</string>
     <string name="usage_widget_description">Suivez chaque jour votre temps d’écran et vos données</string>
     <string name="widget_screen_time_label">Temps d’écran</string>

@@ -22,6 +22,7 @@ import 'package:mindful/core/extensions/ext_widget.dart';
 import 'package:mindful/core/utils/widget_utils.dart';
 import 'package:mindful/models/dating_app_block.dart';
 import 'package:mindful/providers/restrictions/wellbeing_provider.dart';
+import 'package:mindful/providers/system/parental_controls_provider.dart';
 import 'package:mindful/providers/system/permissions_provider.dart';
 import 'package:mindful/providers/usage/dating_screen_times_provider.dart';
 import 'package:mindful/ui/common/content_section_header.dart';
@@ -65,6 +66,12 @@ class DatingBlockingScreen extends ConsumerWidget {
     WidgetRef ref,
     TimeOfDayAdapter currentTime,
   ) async {
+    /// Moving the reset time can hand back a fresh daily budget
+    if (ref.read(parentalControlsProvider.notifier).isLockedNow) {
+      context.showSnackAlert(context.locale.invincible_mode_snack_alert);
+      return;
+    }
+
     final pickedTime = await showCustomTimePickerDialog(
       context: context,
       heroTag: HeroTags.datingResetTimePickerTag,
@@ -193,10 +200,17 @@ class _DatingAppTile extends ConsumerWidget {
                 )
               : context.locale.app_limit_status_not_set,
           switchValue: config.isEnabled,
-          onPressed: () => notifier.setDatingAppBlock(
-            package,
-            isEnabled: !config.isEnabled,
-          ),
+          onPressed: () {
+            /// Turning a blocker off weakens it: not allowed while locked
+            if (config.isEnabled &&
+                ref.read(parentalControlsProvider.notifier).isLockedNow) {
+              context.showSnackAlert(
+                context.locale.invincible_mode_snack_alert,
+              );
+              return;
+            }
+            notifier.setDatingAppBlock(package, isEnabled: !config.isEnabled);
+          },
         ),
         if (config.isEnabled)
           DatingTimerChart(

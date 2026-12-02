@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+  ~ /*
+  ~  *
+  ~  *  * Copyright (c) 2024 Mindful (https://github.com/akaMrNagar/Mindful)
+  ~  *  * Author : Pawan Nagar (https://github.com/akaMrNagar)
+  ~  *  *
+  ~  *  * This source code is licensed under the GPL-2.0 license license found in the
+  ~  *  * LICENSE file in the root directory of this source tree.
+  ~  *
+  ~  */
+  -->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- Checklist with a plus -->
+    <path
+        android:fillColor="#303030"
+        android:pathData="M3.5 5.5l1.25 1.25L7 4.5l1.06 1.06-3.31 3.31L2.44 6.56zM10 6h10v1.5H10zM3.5 11.5l1.25 1.25L7 10.5l1.06 1.06-3.31 3.31-2.31-2.31zM10 12h5v1.5h-5zM17.25 14.5h1.5v2.75h2.75v1.5h-2.75v2.75h-1.5v-2.75H14.5v-1.5h2.75zM10 18h3v1.5h-3z" />
+</vector>

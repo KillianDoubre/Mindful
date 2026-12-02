@@ -68,6 +68,9 @@ class MindfulTrackerService : Service() {
         // notification listener and accessibility are not, so bring them back,
         // then keep checking: they can also be turned off while we keep running.
         healHandler.post(healRunnable)
+        // A killed process may have left the screen gray: the next app
+        // change turns it back on if a distracting app is still in front.
+        GrayscaleManager.restore(this)
     }
 
     private val healHandler = Handler(Looper.getMainLooper())
@@ -117,9 +120,23 @@ class MindfulTrackerService : Service() {
     @WorkerThread
     private fun onNewAppLaunch(packageName: String) {
         try {
-            // Accessibility events emitted by our own overlay must never dismiss
-            // or recreate it while the user is choosing an intention.
-            if (overlayManager.hasSheetOverlay) return
+            // Gray while a distracting app is in front, colors back anywhere
+            // else. Our own overlay sits on top of that app: it changes nothing.
+            if (packageName != this.packageName) {
+                GrayscaleManager.apply(this, restrictionManager.isGrayscaleApp(packageName))
+            }
+
+            // Accessibility events emitted by our own overlay, or by the app it
+            // covers, must never dismiss or recreate it while the user is
+            // choosing an intention. Any other app in front means the user
+            // left (home button, app switch): the overlay must go with it,
+            // otherwise it lingers on the home screen with its countdown
+            // already over, and the next opening skips the pause entirely.
+            if (overlayManager.hasSheetOverlay) {
+                val coveredPackage = overlayManager.sheetPackage
+                if (packageName == this.packageName || packageName == coveredPackage) return
+                overlayManager.dismissSheetOverlay()
+            }
 
             // Tell a fresh open apart from a quick background -> foreground return.
             // The same package re-firing (e.g. unlocking back into it) or coming
@@ -269,6 +286,7 @@ class MindfulTrackerService : Service() {
         // service reads: leaving it set would mute the content blockers for good.
         overlayManager.dismissSheetOverlay()
         healHandler.removeCallbacks(healRunnable)
+        GrayscaleManager.restore(this)
         Log.d(TAG, "onDestroy: TRACKER service destroyed successfully")
         super.onDestroy()
     }

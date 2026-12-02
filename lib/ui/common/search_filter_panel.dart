@@ -61,7 +61,6 @@ class SearchFilterPanel extends StatelessWidget {
           icon: Icon(
             [
               FluentIcons.phone_screen_time_20_regular,
-              FluentIcons.earth_20_regular,
               FluentIcons.text_case_lowercase_20_regular,
             ][filter.usageType.index],
             size: 20,

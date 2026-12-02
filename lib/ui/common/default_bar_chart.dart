@@ -56,10 +56,7 @@ class DefaultBarChart extends StatelessWidget {
 
     /// Map from model to individual data based on usage type
     List<int> mappedData = data.values
-        .map(
-          (e) =>
-              usageType == UsageType.screenUsage ? e.screenTime : e.totalData,
-        )
+        .map((e) => e.screenTime)
         .toList();
 
     final dataMax = mappedData.fold(0, (p, e) => math.max(p, e));
@@ -186,18 +183,10 @@ class DefaultBarChart extends StatelessWidget {
   }
 
   String _generateSideLabels(BuildContext context, int yData) {
-    if (usageType == UsageType.screenUsage) {
-      return (yData.inHours > 1)
-          ? "${yData.inHours.round()}h"
-          : yData.inMinutes >= 1
-              ? "${yData.inMinutes}m"
-              : "${yData}s";
-    } else {
-      return (yData.gb >= 1)
-          ? "${yData.gb.round()}gb"
-          : (yData.mb >= 1)
-              ? "${yData.mb}mb"
-              : "${yData}kb";
-    }
+    return (yData.inHours > 1)
+        ? "${yData.inHours.round()}h"
+        : yData.inMinutes >= 1
+            ? "${yData.inMinutes}m"
+            : "${yData}s";
   }
 }

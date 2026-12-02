@@ -15,6 +15,7 @@ import 'package:mindful/ui/onboarding/onboarding_screen.dart';
 import 'package:mindful/ui/screens/active_session/active_session_screen.dart';
 import 'package:mindful/ui/screens/app_dashboard/app_dashboard_screen.dart';
 import 'package:mindful/ui/screens/focus/focus_screen.dart';
+import 'package:mindful/ui/screens/productivity/capture_screen.dart';
 import 'package:mindful/ui/screens/home/home_screen.dart';
 import 'package:mindful/ui/screens/parental_controls/parental_controls_screen.dart';
 import 'package:mindful/ui/screens/restriction_groups/restriction_groups_screen.dart';
@@ -46,6 +47,7 @@ class AppRoutes {
   static const String websitesBlockingPath = '/websitesBlocking';
   static const String tasksPath = '/tasks';
   static const String notesPath = '/notes';
+  static const String capturePath = '/capture';
   static const String weeklyReviewPath = '/weeklyReview';
   static const String weeklyReviewHistoryPath = '/weeklyReviewHistory';
   static const String systemDetailPath = '/systemDetail';
@@ -89,8 +91,18 @@ class AppRoutes {
     websitesBlockingPath: (context) => const WebsitesBlockingScreen(),
 
     /// Personal productivity screens
-    tasksPath: (context) => const TasksScreen(),
-    notesPath: (context) => const NotesScreen(),
+    tasksPath: (context) => TasksScreen(
+          openEditorOnStart: context.resolveParam<bool>("new") ?? false,
+        ),
+    notesPath: (context) => NotesScreen(
+          openEditorOnStart: context.resolveParam<bool>("new") ?? false,
+        ),
+
+    /// Text shared from another app, saved as a task or a note
+    capturePath: (context) => CaptureScreen(
+          text: context.resolveParam<String>("text") ?? "",
+          subject: context.resolveParam<String>("subject"),
+        ),
 
     /// Sunday review and its history
     weeklyReviewPath: (context) => const WeeklyReviewScreen(),
@@ -109,6 +121,7 @@ class AppRoutes {
     /// Focus mode screen
     focusModePath: (context) => FocusScreen(
           initialTabIndex: context.resolveParam<int>("tab"),
+          autoStart: context.resolveParam<bool>("start") ?? false,
         ),
 
     /// Active focus session screen
@@ -117,8 +130,7 @@ class AppRoutes {
     /// App dashboard screen
     appDashboardPath: (context) => AppDashboardScreen(
           packageName: context.resolveParam<String>("package") ?? "",
-          initialUsageType: UsageType
-              .values[(context.resolveParam<int>("usageType") ?? 0) % 2],
+          initialUsageType: UsageType.screenUsage,
           selectedDay: context.resolveParam<DateTime>("day"),
         ),
   };

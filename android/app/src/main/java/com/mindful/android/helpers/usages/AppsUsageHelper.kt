@@ -1,14 +1,8 @@
 package com.mindful.android.helpers.usages
 
-import android.app.usage.NetworkStats
-import android.app.usage.NetworkStatsManager
 import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
-import com.mindful.android.AppConstants.REMOVED_PACKAGE
-import com.mindful.android.AppConstants.TETHERING_PACKAGE
-import java.util.concurrent.Callable
-import java.util.concurrent.Executors
 
 object AppsUsageHelper {
     /// Keys for the map
@@ -52,34 +46,13 @@ object AppsUsageHelper {
             val usageStatsManager =
                 context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
 
-            val networkStatsManager =
-                context.getSystemService(Context.NETWORK_STATS_SERVICE) as NetworkStatsManager
-
-            // The three queries are independent system calls, run them side by side
-            val executor = Executors.newFixedThreadPool(2)
-            val mobileDataFuture = executor.submit(Callable {
-                NetworkUsageHelper.fetchMobileUsageForInterval(
-                    networkStatsManager = networkStatsManager,
-                    start = startMsEpoch,
-                    end = endMsEpoch
-                )
-            })
-            val wifiDataFuture = executor.submit(Callable {
-                NetworkUsageHelper.fetchWifiUsageForInterval(
-                    networkStatsManager = networkStatsManager,
-                    start = startMsEpoch,
-                    end = endMsEpoch
-                )
-            })
-            executor.shutdown()
-
+            // Network (Wi-Fi / mobile) usage is no longer shown: skip those
+            // NetworkStatsManager queries entirely and report zero data.
             val screenUsage = ScreenUsageHelper.fetchUsageForInterval(
                 usageStatsManager = usageStatsManager,
                 start = startMsEpoch,
                 end = endMsEpoch
             )
-            val mobileDataUsage = mobileDataFuture.get()
-            val wifiDataUsage = wifiDataFuture.get()
 
             val packageManager = context.packageManager
 
@@ -92,57 +65,21 @@ object AppsUsageHelper {
             val appsUsageMapList: MutableList<Map<String, Any>> = launchableApps
                 .mapNotNull { info ->
                     val packageName = info.activityInfo.packageName
-                    val uid = info.activityInfo.applicationInfo.uid
                     val screenTime = screenUsage.getOrDefault(packageName, 0L)
-                    val mobileData = mobileDataUsage.getOrDefault(uid, 0L)
-                    val wifiData = wifiDataUsage.getOrDefault(uid, 0L)
 
                     // Skip if app does not have any usage
-                    if (screenTime <= 0L && mobileData <= 0L && wifiData <= 0L) {
+                    if (screenTime <= 0L) {
                         null
                     } else {
                         getAppInfoMap(
                             packageName = packageName,
                             screenTime = screenTime,
-                            mobileData = mobileData,
-                            wifiData = wifiData,
+                            mobileData = 0L,
+                            wifiData = 0L,
                         )
                     }
                 }.toMutableList()
 
-
-            // Add additional apps for network usage
-            // Tethering and  Hotspot
-            appsUsageMapList.add(
-                getAppInfoMap(
-                    packageName = TETHERING_PACKAGE,
-                    screenTime = 0L,
-                    mobileData = mobileDataUsage.getOrDefault(
-                        NetworkStats.Bucket.UID_TETHERING,
-                        0L
-                    ),
-                    wifiData = wifiDataUsage.getOrDefault(
-                        NetworkStats.Bucket.UID_TETHERING,
-                        0L
-                    ),
-                )
-            )
-
-            // removed apps
-            appsUsageMapList.add(
-                getAppInfoMap(
-                    packageName = REMOVED_PACKAGE,
-                    screenTime = 0L,
-                    mobileData = mobileDataUsage.getOrDefault(
-                        NetworkStats.Bucket.UID_REMOVED,
-                        0L
-                    ),
-                    wifiData = wifiDataUsage.getOrDefault(
-                        NetworkStats.Bucket.UID_TETHERING,
-                        0L
-                    ),
-                )
-            )
 
             onSuccess(appsUsageMapList)
         }.start()

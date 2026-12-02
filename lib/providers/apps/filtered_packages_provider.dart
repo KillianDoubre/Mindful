@@ -44,11 +44,6 @@ final filteredPackagesProvider =
                   (e) => ((appsUsage[e.packageName]?.screenTime ?? 0) == 0),
                 );
                 break;
-              case UsageType.networkUsage:
-                apps.removeWhere(
-                  (e) => ((appsUsage[e.packageName]?.totalData ?? 0) == 0),
-                );
-                break;
               default:
             }
           }
@@ -66,12 +61,6 @@ final filteredPackagesProvider =
               apps.sort(
                 (a, b) => (appsUsage[b.packageName]?.screenTime ?? 0)
                     .compareTo(appsUsage[a.packageName]?.screenTime ?? 0),
-              );
-              break;
-            case UsageType.networkUsage:
-              apps.sort(
-                (a, b) => (appsUsage[b.packageName]?.totalData ?? 0)
-                    .compareTo(appsUsage[a.packageName]?.totalData ?? 0),
               );
               break;
           }
